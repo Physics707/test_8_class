@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по физике: Количество теплоты, удельная теплоемкость</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        body { font-family: 'Roboto', sans-serif; background-color: #0f172a; }
+        .fade-in { animation: fadeIn 0.8s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-btn { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
+        .option:hover { transform: scale(1.02); transition: all 0.2s ease; }
+        .selected { background-color: #3b82f6 !important; color: white !important; transform: scale(1.03); transition: all 0.3s ease; }
+        .timer-bar { height: 4px; background: linear-gradient(90deg, #3b82f6, #10b981); animation: timerProgress 90s linear forwards; }
+        @keyframes timerProgress { from { width: 100%; } to { width: 0%; } }
+        .teacher-animation { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .disclaimer-shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        accent: '#3b82f6',
+                        success: '#10b981',
+                        danger: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen overflow-x-hidden">
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="flex flex-col items-center justify-center min-h-screen p-6 fade-in">
+        <div class="teacher-animation mb-8 text-center">
+            <div class="bg-gradient-to-r from-blue-600 to-purple-700 p-6 rounded-2xl shadow-2xl">
+                <h1 class="text-4xl font-bold text-white mb-2">Учитель физики:</h1>
+                <h2 class="text-3xl font-semibold text-yellow-300">Кунгозин Даулет Багдашұлы</h2>
+                <div class="mt-4 w-32 h-1 bg-yellow-400 mx-auto rounded-full"></div>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-xl max-w-md w-full">
+            <h3 class="text-2xl font-bold text-center mb-6">Тест по физике<br><span class="text-blue-400">8 класс</span></h3>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">ФИ ученика:</label>
+                <input type="text" id="studentName" placeholder="Введите ваше ФИ" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:border-blue-500 focus:outline-none">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">Класс:</label>
+                <select id="studentClass" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:border-blue-500 focus:outline-none">
+                    <option value="">Выберите класс</option>
+                    <option value="8Б">8Б</option>
+                    <option value="8В">8В</option>
+                    <option value="8Д">8Д</option>
+                    <option value="8Г">8Г</option>
+                    <option value="8Е">8Е</option>
+                    <option value="8Ж">8Ж</option>
+                </select>
+            </div>
+
+            <button id="startBtn" class="w-full py-3 px-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg font-bold text-white hover:from-blue-700 hover:to-purple-700 transition-all duration-300 pulse-btn">
+                Начать тест
+            </button>
+        </div>
+    </div>
+
+    <!-- Дисклеймер -->
+    <div id="disclaimerScreen" class="hidden flex flex-col items-center justify-center min-h-screen p-6">
+        <div class="bg-red-900 p-8 rounded-2xl shadow-2xl max-w-2xl disclaimer-shake">
+            <h2 class="text-3xl font-bold text-red-300 mb-6 text-center">ВНИМАНИЕ!</h2>
+            <div class="space-y-4 text-lg">
+                <p>⛔ <strong>Переключение вкладок или приложений во время теста приведет к немедленному завершению тестирования!</strong></p>
+                <p>⏱ На каждый вопрос дается <strong>1,5 минуты</strong>. По истечении времени — автоматический переход.</p>
+                <p>📊 По окончании теста вы увидите диаграмму с вашим результатом и количество пройденных тестов.</p>
+                <p>🔒 Система фиксирует каждую попытку прохождения.</p>
+            </div>
+            <div class="mt-8 text-center">
+                <button id="acceptDisclaimer" class="py-3 px-8 bg-red-600 hover:bg-red-700 rounded-lg font-bold text-white transition">
+                    Я понял(а) и принимаю условия
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Выбор варианта -->
+    <div id="variantScreen" class="hidden flex flex-col items-center justify-center min-h-screen p-6">
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-xl max-w-md w-full">
+            <h3 class="text-2xl font-bold text-center mb-6">Выберите вариант теста</h3>
+            <select id="testVariant" class="w-full p-3 mb-6 rounded-lg bg-gray-700 border border-gray-600 focus:border-blue-500 focus:outline-none">
+                <option value="">Выберите вариант</option>
+                <option value="1">Вариант 1</option>
+                <option value="2">Вариант 2</option>
+            </select>
+            <button id="startTestBtn" class="w-full py-3 px-6 bg-gradient-to-r from-green-600 to-blue-600 rounded-lg font-bold text-white hover:from-green-700 hover:to-blue-700 transition-all duration-300">
+                Начать тестирование
+            </button>
+        </div>
+    </div>
+
+    <!-- Экран теста -->
+    <div id="testScreen" class="hidden p-6">
+        <div class="max-w-4xl mx-auto">
+            <!-- Таймер и прогресс -->
+            <div class="bg-gray-800 p-4 rounded-xl mb-6 flex justify-between items-center">
+                <div>
+                    <span class="text-blue-400 font-bold">Вопрос: </span>
+                    <span id="questionNumber" class="text-white font-bold">1</span>
+                    <span class="text-gray-400"> / 10</span>
+                </div>
+                <div class="text-right">
+                    <div class="text-red-400 font-bold" id="timerDisplay">1:30</div>
+                    <div class="timer-bar mt-1 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Вопрос -->
+            <div class="bg-gray-800 p-6 rounded-xl mb-6">
+                <div id="questionText" class="text-xl leading-relaxed"></div>
+            </div>
+
+            <!-- Варианты ответов -->
+            <div id="optionsContainer" class="space-y-4 mb-8">
+                <!-- Динамически генерируются -->
+            </div>
+
+            <!-- Кнопка далее (появляется после выбора) -->
+            <div class="text-center">
+                <button id="nextBtn" class="hidden py-3 px-8 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold text-white transition">
+                    Следующий вопрос
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="resultScreen" class="hidden flex flex-col items-center justify-center min-h-screen p-6">
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-xl max-w-2xl w-full">
+            <h2 class="text-3xl font-bold text-center mb-6">Результаты тестирования</h2>
+            
+            <div class="mb-8">
+                <div class="text-center mb-4">
+                    <div class="text-lg">Ученик: <span id="resultName" class="font-bold text-blue-400"></span></div>
+                    <div class="text-lg">Класс: <span id="resultClass" class="font-bold text-blue-400"></span></div>
+                    <div class="text-lg">Вариант: <span id="resultVariant" class="font-bold text-blue-400"></span></div>
+                </div>
+                
+                <div class="bg-gray-700 p-6 rounded-xl mb-6">
+                    <div class="text-center mb-4">
+                        <div class="text-5xl font-bold text-green-400" id="scoreDisplay">0</div>
+                        <div class="text-lg text-gray-300">баллов из 10</div>
+                    </div>
+                    
+                    <!-- Диаграмма -->
+                    <div class="w-full bg-gray-600 rounded-full h-6 mb-4">
+                        <div id="scoreBar" class="bg-gradient-to-r from-green-500 to-blue-500 h-6 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div class="text-center text-sm text-gray-400" id="scorePercent">0%</div>
+                </div>
+
+                <div class="text-center p-4 bg-gray-700 rounded-lg">
+                    <div class="text-lg">Количество пройденных тестов: <span id="attemptsCount" class="font-bold text-yellow-400">0</span></div>
+                    <div id="tabSwitchWarning" class="mt-3 text-red-400 font-medium hidden">
+                        ⚠ Тест был завершен досрочно из-за переключения вкладок!
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button id="restartBtn" class="flex-1 py-3 px-6 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold text-white transition">
+                    Пройти снова
+                </button>
+                <button id="exitBtn" class="flex-1 py-3 px-6 bg-gray-600 hover:bg-gray-700 rounded-lg font-bold text-white transition">
+                    Выйти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные теста
+        const testQuestions = {
+            1: [
+                {
+                    question: "Что такое количество теплоты?",
+                    options: [
+                        "Энергия, передаваемая при теплопередаче",
+                        "Температура тела",
+                        "Скорость движения молекул",
+                        "Масса вещества"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Формула для расчета количества теплоты:",
+                    options: [
+                        "\\( Q = cm\\Delta t \\)",
+                        "\\( Q = mgh \\)",
+                        "\\( Q = \\frac{1}{2}mv^2 \\)",
+                        "\\( Q = \\frac{c}{m\\Delta t} \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Удельная теплоемкость измеряется в:",
+                    options: [
+                        "\\( \\text{Дж}/(\\text{кг} \\cdot \\degree\\text{C}) \\)",
+                        "\\( \\text{Дж}/\\text{кг} \\)",
+                        "\\( \\text{Дж}/\\degree\\text{C} \\)",
+                        "\\( \\text{кг} \\cdot \\degree\\text{C} \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Какое вещество имеет наибольшую удельную теплоемкость?",
+                    options: [
+                        "Вода",
+                        "Медь",
+                        "Железо",
+                        "Свинец"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Если тело получает тепло, то его внутренняя энергия:",
+                    options: [
+                        "Увеличивается",
+                        "Уменьшается",
+                        "Не изменяется",
+                        "Сначала увеличивается, потом уменьшается"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "При одинаковом количестве теплоты, какое тело нагреется сильнее — с большей или меньшей теплоемкостью?",
+                    options: [
+                        "С меньшей теплоемкостью",
+                        "С большей теплоемкостью",
+                        "Одинаково",
+                        "Зависит от массы"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Что означает удельная теплоемкость воды \\( 4200 \\, \\text{Дж}/(\\text{кг} \\cdot \\degree\\text{C}) \\)?",
+                    options: [
+                        "Для нагревания 1 кг воды на 1°C требуется 4200 Дж энергии",
+                        "Вода содержит 4200 Дж энергии",
+                        "1 кг воды при 1°C имеет энергию 4200 Дж",
+                        "Вода отдает 4200 Дж при охлаждении на 1°C"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Как изменится количество теплоты, если массу вещества увеличить в 2 раза?",
+                    options: [
+                        "Увеличится в 2 раза",
+                        "Уменьшится в 2 раза",
+                        "Не изменится",
+                        "Увеличится в 4 раза"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Какое количество теплоты необходимо для нагревания 2 кг воды от 20°C до 70°C? (c = 4200 Дж/(кг·°C))",
+                    options: [
+                        "\\( 420 \\, \\text{кДж} \\)",
+                        "\\( 42 \\, \\text{кДж} \\)",
+                        "\\( 840 \\, \\text{кДж} \\)",
+                        "\\( 84 \\, \\text{кДж} \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Почему вода используется в системах отопления?",
+                    options: [
+                        "Из-за большой удельной теплоемкости",
+                        "Потому что она дешевая",
+                        "Потому что она прозрачная",
+                        "Из-за малой плотности"
+                    ],
+                    correct: 0
+                }
+            ],
+            2: [
+                {
+                    question: "От чего НЕ зависит количество теплоты при нагревании тела?",
+                    options: [
+                        "От цвета тела",
+                        "От массы тела",
+                        "От изменения температуры",
+                        "От удельной теплоемкости"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Как обозначается удельная теплоемкость?",
+                    options: [
+                        "\\( c \\)",
+                        "\\( Q \\)",
+                        "\\( m \\)",
+                        "\\( t \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Какая единица измерения НЕ относится к количеству теплоты?",
+                    options: [
+                        "\\( \\text{м}^3 \\)",
+                        "\\( \\text{Дж} \\)",
+                        "\\( \\text{кДж} \\)",
+                        "\\( \\text{МДж} \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Какое вещество имеет наименьшую удельную теплоемкость?",
+                    options: [
+                        "Золото",
+                        "Вода",
+                        "Алюминий",
+                        "Дерево"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Если тело отдает тепло, то его температура:",
+                    options: [
+                        "Уменьшается",
+                        "Увеличивается",
+                        "Не изменяется",
+                        "Сначала уменьшается, потом увеличивается"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "При одинаковой массе и количестве теплоты, какое тело нагреется меньше — с большей или меньшей теплоемкостью?",
+                    options: [
+                        "С большей теплоемкостью",
+                        "С меньшей теплоемкостью",
+                        "Одинаково",
+                        "Зависит от начальной температуры"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Что означает удельная теплоемкость меди \\( 380 \\, \\text{Дж}/(\\text{кг} \\cdot \\degree\\text{C}) \\)?",
+                    options: [
+                        "Для нагревания 1 кг меди на 1°C требуется 380 Дж энергии",
+                        "Медь содержит 380 Дж энергии",
+                        "1 кг меди при 1°C имеет энергию 380 Дж",
+                        "Медь отдает 380 Дж при охлаждении на 1°C"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Как изменится количество теплоты, если изменение температуры уменьшить в 3 раза?",
+                    options: [
+                        "Уменьшится в 3 раза",
+                        "Увеличится в 3 раза",
+                        "Не изменится",
+                        "Уменьшится в 9 раз"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Какое количество теплоты выделится при охлаждении 3 кг железа от 90°C до 30°C? (c = 460 Дж/(кг·°C))",
+                    options: [
+                        "\\( 82,8 \\, \\text{кДж} \\)",
+                        "\\( 8,28 \\, \\text{кДж} \\)",
+                        "\\( 828 \\, \\text{кДж} \\)",
+                        "\\( 8280 \\, \\text{кДж} \\)"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Почему песок на пляже нагревается быстрее воды в море?",
+                    options: [
+                        "У песка меньшая удельная теплоемкость",
+                        "Песок темнее",
+                        "Песок легче",
+                        "Песок находится ближе к экватору"
+                    ],
+                    correct: 0
+                }
+            ]
+        };
+
+        // Глобальные переменные
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let timerInterval;
+        let timeLeft = 90; // 1.5 минуты в секундах
+        let studentData = {
+            name: "",
+            class: "",
+            variant: "",
+            attempts: 0,
+            tabSwitched: false
+        };
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработчики кнопок
+            document.getElementById('startBtn').addEventListener('click', startDisclaimer);
+            document.getElementById('acceptDisclaimer').addEventListener('click', showVariantScreen);
+            document.getElementById('startTestBtn').addEventListener('click', startTest);
+            document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+            document.getElementById('restartBtn').addEventListener('click', restartTest);
+            document.getElementById('exitBtn').addEventListener('click', exitTest);
+
+            // Загрузка попыток из localStorage
+            loadAttempts();
+            
+            // Фиксация переключения вкладок
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        });
+
+        // Функции
+        function startDisclaimer() {
+            const name = document.getElementById('studentName').value.trim();
+            const cls = document.getElementById('studentClass').value;
+            
+            if (!name || !cls) {
+                alert('Пожалуйста, заполните все поля!');
+                return;
+            }
+            
+            studentData.name = name;
+            studentData.class = cls;
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('disclaimerScreen').classList.remove('hidden');
+        }
+
+        function showVariantScreen() {
+            document.getElementById('disclaimerScreen').classList.add('hidden');
+            document.getElementById('variantScreen').classList.remove('hidden');
+        }
+
+        function startTest() {
+            const variant = document.getElementById('testVariant').value;
+            if (!variant) {
+                alert('Пожалуйста, выберите вариант теста!');
+                return;
+            }
+            
+            studentData.variant = variant;
+            studentData.attempts++;
+            saveAttempts();
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            studentData.tabSwitched = false;
+            
+            document.getElementById('variantScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            
+            loadQuestion();
+            startTimer();
+        }
+
+        function loadQuestion() {
+            const questions = testQuestions[studentData.variant];
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').innerHTML = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option bg-gray-700 p-4 rounded-lg cursor-pointer hover:bg-gray-600 transition';
+                optionDiv.dataset.index = index;
+                optionDiv.innerHTML = <span class="font-bold mr-3">${String.fromCharCode(65 + index)}.</span> ${option};
+                optionDiv.addEventListener('click', () => selectOption(optionDiv, index));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('nextBtn').classList.add('hidden');
+            selectedOption = null;
+            
+            // Перерендеринг формул MathJax
+            MathJax.typesetPromise();
+        }
+
+        function selectOption(optionElement, optionIndex) {
+            // Сброс предыдущего выбора
+            document.querySelectorAll('.option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Подсветка выбранного ответа синим
+            optionElement.classList.add('selected');
+            selectedOption = optionIndex;
+            
+            // Показать кнопку "Далее"
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null) {
+                alert('Пожалуйста, выберите ответ!');
+                return;
+            }
+            
+            // Начисление баллов (но НЕ показываем правильность!)
+            const questions = testQuestions[studentData.variant];
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            if (selectedOption === currentQuestion.correct) {
+                score++;
+            }
+            
+            // Остановка таймера
+            clearInterval(timerInterval);
+            
+            // Переход к следующему вопросу или результатам
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < 10) {
+                setTimeout(() => {
+                    timeLeft = 90;
+                    loadQuestion();
+                    startTimer();
+                }, 500);
+            } else {
+                showResults();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 90;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (selectedOption === null) {
+                        // Автоматически выбрать первый вариант если ничего не выбрано
+                        const firstOption = document.querySelector('.option');
+                        if (firstOption) {
+                            selectOption(firstOption, 0);
+                        }
+                    }
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = ${minutes}:${seconds < 10 ? '0' + seconds : seconds};
+            
+            // Обновление прогресс-бара
+            const progress = (timeLeft / 90) * 100;
+            document.querySelector('.timer-bar').style.width = ${progress}%;
+        }
+
+        function showResults() {
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            document.getElementById('resultName').textContent = studentData.name;
+            document.getElementById('resultClass').textContent = studentData.class;
+            document.getElementById('resultVariant').textContent = studentData.variant;
+            
+            document.getElementById('scoreDisplay').textContent = score;
+            const percent = Math.round((score / 10) * 100);
+            document.getElementById('scorePercent').textContent = ${percent}%;
+            document.getElementById('scoreBar').style.width = ${percent}%;
+            
+            document.getElementById('attemptsCount').textContent = studentData.attempts;
+            
+            if (studentData.tabSwitched) {
+                document.getElementById('tabSwitchWarning').classList.remove('hidden');
+            } else {
+                document.getElementById('tabSwitchWarning').classList.add('hidden');
+            }
+        }
+
+        function restartTest() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('variantScreen').classList.remove('hidden');
+            document.getElementById('testVariant').value = '';
+        }
+
+        function exitTest() {
+            location.reload();
+        }
+
+        function handleVisibilityChange() {
+            if (document.hidden && document.getElementById('testScreen').classList.contains('hidden') === false) {
+                // Фиксируем переключение вкладки
+                studentData.tabSwitched = true;
+                
+                // Завершаем тест
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }
+
+        function loadAttempts() {
+            const saved = localStorage.getItem('physicsTestAttempts_' + studentData.name);
+            if (saved) {
+                studentData.attempts = parseInt(saved);
+            }
+        }
+
+        function saveAttempts() {
+            if (studentData.name) {
+                localStorage.setItem('physicsTestAttempts_' + studentData.name, studentData.attempts.toString());
+            }
+        }
+    </script>
+</body>
+</html>
